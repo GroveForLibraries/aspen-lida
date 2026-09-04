@@ -1,6 +1,5 @@
+import { ThemedMaterialIcons as MaterialIcons } from '@/src/components/themed/ThemedMaterialIcons';
 import React from 'react';
-
-import { TrashIcon } from 'lucide-react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { getCleanTitle } from '../../helpers/item';
@@ -11,17 +10,23 @@ import AddToList from './AddToList';
 import { useActiveLanguage } from '../../hooks/useLanguageData';
 import { useTheme } from '../../themes/theme';
 import { useLibrary } from '../../hooks/useLibrarySystemData';
-import { Badge, BadgeText } from '@/components/ui/badge';
+import { ThemedBadge as Badge, ThemedBadgeText as BadgeText } from '../../components/themed/ThemedBadge';
 import { Box } from '@/components/ui/box';
-import { Button, ButtonIcon, ButtonText } from '@/components/ui/button';
+import { ThemedButton as Button, ThemedButtonText as ButtonText } from '../../components/themed/ThemedButton';
 import { Center } from '@/components/ui/center';
 import { HStack } from '@/components/ui/hstack';
 import { Pressable } from '@/components/ui/pressable';
-import { Text } from '@/components/ui/text';
+import { ThemedText as Text } from '@/src/components/themed/ThemedText';
 import { VStack } from '@/components/ui/vstack';
 
 const blurhash = 'MHPZ}tt7*0WC5S-;ayWBofj[K5RjM{ofM_';
 
+/**
+ * DisplayListResult component that displays an individual list result with its image, title, author, formats, and language. It handles user interaction to navigate to the list result details or remove the item from the user's list.
+ * @param props
+ * @returns {React.JSX.Element}
+ * @constructor
+ */
 export const DisplayListResult = (props) => {
      const item = props.data;
      const isUserList = props.isUserList;
@@ -30,14 +35,13 @@ export const DisplayListResult = (props) => {
      const library = useLibrary();
      const queryClient = useQueryClient();
 
-     const { theme, textColor, colorMode } = useTheme();
+     const { neutralPairs, neutrals } = useTheme();
 
      let recordType = 'grouped_work';
      if (item.recordtype) {
           recordType = item.recordtype;
      }
      const imageUrl = library.baseUrl + '/bookcover.php?id=' + item.id + '&size=medium&type=' + recordType;
-     const key = 'medium_' + item.id;
      const handlePressItem = () => {
           if (item) {
                if (recordType === 'list') {
@@ -58,17 +62,15 @@ export const DisplayListResult = (props) => {
      };
 
      return (
-          <Pressable style={{ borderBottomWidth: 1, borderColor: colorMode === 'light' ? theme.tokens.colors.ui.gray400 : theme.tokens.colors.ui.gray600, paddingLeft: 16, paddingRight: 20, paddingVertical: 8 }} onPress={handlePressItem}>
+          <Pressable className="pl-4 pr-5 py-2" style={{ borderBottomWidth: 1, borderColor: neutrals.border }} onPress={handlePressItem}>
                <HStack space="md">
-                    <VStack style={{ width: 100 }}>
-                         <Box style={{ height: 150 }}>
+                    <VStack className="w-25">
+                         <Box className="h-[150px]">
                               <Image
                                    alt={item.title_display}
                                    source={imageUrl}
-                                   style={{
-                                        width: '100%',
-                                        height: '100%',
-                                        borderRadius: 8 }}
+                                   className="rounded-lg"
+                                   style={{ width: '100%', height: '100%' }}
                                    placeholder={blurhash}
                                    transition={1000}
                                    contentFit="cover"
@@ -78,8 +80,8 @@ export const DisplayListResult = (props) => {
                               <Center>
                                    <Badge
                                         size="sm"
-                                        style={{ backgroundColor: colorMode === 'light' ? theme.tokens.colors.ui.gray200 : theme.tokens.colors.ui.background.dark }}>
-                                        <BadgeText textTransform="none" style={{ color: colorMode === 'light' ? theme.tokens.colors.ui.textMuted.light : theme.tokens.colors.ui.gray400, fontSize: 10, textAlign: 'center' }}>
+                                        style={{ backgroundColor: neutrals.surfaceMuted }}>
+                                        <BadgeText style={{ color: neutrals.iconMuted, fontSize: 10, textAlign: 'center' }}>
                                             {item.language}
                                        </BadgeText>
                                    </Badge>
@@ -96,28 +98,28 @@ export const DisplayListResult = (props) => {
                                    colorScheme="danger"
                                    size="sm"
                                    variant="ghost">
-                                   <ButtonIcon as={TrashIcon} />
+                                   <MaterialIcons name="delete" size={18} color={neutralPairs.danger} className="mr-1" />
                                    <ButtonText>{getTermFromDictionary(language, 'delete')}</ButtonText>
                               </Button>
                          ) : (
                               <AddToList itemId={item.id} btnStyle="sm" />
                          )}
                     </VStack>
-                    <VStack style={{ width: '65%', paddingTop: 4 }}>
-                         <Text bold style={{ color: textColor, fontSize: 14, lineHeight: 17, paddingBottom: 4 }}>
+                    <VStack className="w-[65%] pt-1">
+                         <Text bold className="pb-1" style={{ lineHeight: 17 }} size="sm">
                               {item.title_display}
                          </Text>
                          {item.author_display ? (
-                              <Text style={{ color: textColor, fontSize: 12, lineHeight: 15 }}>
+                              <Text style={{ lineHeight: 15 }} size="xs">
                                    {getTermFromDictionary(language, 'by')} {item.author_display}
                               </Text>
                          ) : null}
                          {item.format ? (
-                              <HStack space="xs" style={{ marginTop: 16, flexDirection: 'row', flexWrap: 'wrap' }}>
+                              <HStack space="xs" className="mt-4 flex-row flex-wrap">
                                    {item.format.map((format, i) => {
                                         return (
-                                             <Badge key={i} variant="outline" style={{ borderRadius: 8, borderColor: theme.tokens.colors.secondary['400'], backgroundColor: 'transparent' }}>
-                                                  <BadgeText textTransform="none" style={{ color: theme.tokens.colors.secondary['400'], fontSize: 10, lineHeight: 14 }}>
+                                             <Badge key={i} colorScheme="secondary" variant="outline">
+                                                  <BadgeText colorScheme="secondary" style={{ fontSize: 10, lineHeight: 14 }}>
                                                        {format}
                                                   </BadgeText>
                                              </Badge>
