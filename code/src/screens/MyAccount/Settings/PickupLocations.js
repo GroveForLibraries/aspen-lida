@@ -67,10 +67,10 @@ export const Settings_PickupLocations = () => {
 	const updateLocations = useUpdateLocations();
 	const updateSublocations = useUpdateSublocations();
     const updateUserProfile = useUpdateUserProfile();
-	const { theme, runtimeColors, textColor, colorMode } = useTheme();
+	const { uiColors, runtimeColors, textColor, colorMode } = useTheme();
 	const insets = useSafeAreaInsets();
-     const surfaceBg = colorMode === 'light' ? theme.tokens.colors.ui.surface.light : theme.tokens.colors.ui.surface.dark;
-     const borderColor = colorMode === 'light' ? theme.tokens.colors.ui.border.light : theme.tokens.colors.ui.border.dark;
+     const surfaceBg = colorMode === 'light' ? uiColors.surface.light : uiColors.surface.dark;
+     const borderColor = colorMode === 'light' ? uiColors.border.light : uiColors.border.dark;
      const tertiaryBg = runtimeColors.tertiary[300] ?? runtimeColors.tertiary[500];
     const locationsRef = React.useRef(locations);
 	const sublocationsRef = React.useRef(sublocations);
@@ -369,7 +369,8 @@ export const Settings_PickupLocations = () => {
                     }}
                     language={language}
                     textColor={textColor}
-                    theme={theme}
+                    uiColors={uiColors}
+                    runtimeColors={runtimeColors}
                     colorMode={colorMode}
                />
                {library.allowRememberPickupLocation ? (
