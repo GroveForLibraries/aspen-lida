@@ -1,15 +1,18 @@
 import React from 'react';
-import { Platform } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getTermFromDictionary } from '../../../translations/TranslationService';
-import { FormControl, FormControlLabel, FormControlLabelText } from '@/components/ui/form-control';
-import { ChevronDownIcon, CircleIcon, Icon } from '@/components/ui/icon';
-import { Radio, RadioGroup, RadioIcon, RadioIndicator, RadioLabel } from '@/components/ui/radio';
-import { Select, SelectBackdrop, SelectContent, SelectDragIndicator, SelectDragIndicatorWrapper, SelectInput, SelectItem, SelectPortal, SelectScrollView, SelectTrigger } from '@/components/ui/select';
+import { ThemedFormControl as FormControl, ThemedFormControlLabelText as FormControlLabelText, ThemedFormControlLabel as FormControlLabel } from '../../themed/ThemedFormControls';
+import { ThemedMaterialIcons as MaterialIcons } from '../../themed/ThemedMaterialIcons';
+import { ThemedRadio as Radio, ThemedRadioGroup as RadioGroup, ThemedRadioIcon as RadioIcon, ThemedRadioIndicator as RadioIndicator, ThemedRadioLabel as RadioLabel } from '../../themed/ThemedRadio';
+import { ThemedSelect as Select, ThemedSelectBackdrop as SelectBackdrop, ThemedSelectContent as SelectContent, ThemedSelectDragIndicator as SelectDragIndicator, ThemedSelectDragIndicatorWrapper as SelectDragIndicatorWrapper, ThemedSelectInput as SelectInput, ThemedSelectItem as SelectItem, ThemedSelectPortal as SelectPortal, ThemedSelectScrollView as SelectScrollView, ThemedSelectTrigger as SelectTrigger } from '../../themed/ThemedSelect';
+import { getTermFromDictionary } from '@/src/translations/TranslationService';
 
+/**
+ * SelectItemHold component for selecting a hold type and item for a library hold request.
+ * @param props
+ * @returns {React.JSX.Element}
+ * @constructor
+ */
 export const SelectItemHold = (props) => {
-     const { id, data, item, setItem, setHoldType, showModal, holdTypeForFormat, language, url, textColor, theme, colorMode } = props;
-     const insets = useSafeAreaInsets();
+     const { id, data, item, setItem, setHoldType, showModal, holdTypeForFormat, language, url, textColor, brand, neutrals } = props;
 
      let holdType = props.holdType;
      let copies = data.copies;
@@ -25,6 +28,8 @@ export const SelectItemHold = (props) => {
           defaultItem = item;
      }
 
+     const borderColor = neutrals.border;
+
      return (
           <>
                {holdTypeForFormat === 'either' ? (
@@ -37,17 +42,17 @@ export const SelectItemHold = (props) => {
                                    setItem('');
                               }}
                               accessibilityLabel="">
-                              <Radio value="default" size="sm" style={{ marginVertical: 4 }}>
-                                   <RadioIndicator style={{ marginRight: 4 }}>
-                                        <RadioIcon as={CircleIcon} strokeWidth={1} />
+                              <Radio value="default" size="sm" className="my-1">
+                                   <RadioIndicator className="mr-1" style={{ borderColor }}>
+                                        <RadioIcon as={MaterialIcons} name="circle" style={{ color: textColor }} />
                                    </RadioIndicator>
-                                   <RadioLabel style={{ color: textColor }}>{getTermFromDictionary(language, 'first_available')}</RadioLabel>
+                                   <RadioLabel>{getTermFromDictionary(language, 'first_available')}</RadioLabel>
                               </Radio>
-                              <Radio value="item" size="sm" style={{ marginVertical: 4 }}>
-                                   <RadioIndicator style={{ marginRight: 4 }}>
-                                        <RadioIcon as={CircleIcon} strokeWidth={1} />
+                              <Radio value="item" size="sm" className="my-1">
+                                   <RadioIndicator className="mr-1" style={{ borderColor }}>
+                                        <RadioIcon as={MaterialIcons} name="circle" style={{ color: textColor }} />
                                    </RadioIndicator>
-                                   <RadioLabel style={{ color: textColor }}>{getTermFromDictionary(language, 'specific_item')}</RadioLabel>
+                                   <RadioLabel>{getTermFromDictionary(language, 'specific_item')}</RadioLabel>
                               </Radio>
                          </RadioGroup>
                     </FormControl>
@@ -55,22 +60,21 @@ export const SelectItemHold = (props) => {
                {holdTypeForFormat === 'item' || holdType === 'item' ? (
                     <FormControl>
                          <FormControlLabel>
-                              <FormControlLabelText style={{ color: textColor }}>{getTermFromDictionary(language, 'select_item')}</FormControlLabelText>
+                              <FormControlLabelText>{getTermFromDictionary(language, 'select_item')}</FormControlLabelText>
                          </FormControlLabel>
-                         <Select name="itemForHold" selectedValue={defaultItem} minWidth={200} accessibilityLabel={getTermFromDictionary(language, 'select_item')} style={{ marginTop: 4, marginBottom: 8 }} onValueChange={(itemValue) => setItem(itemValue)}>
-                              <SelectTrigger variant="outline" size="md">
+                         <Select name="itemForHold" selectedValue={defaultItem} minWidth={200} accessibilityLabel={getTermFromDictionary(language, 'select_item')} className="mt-1 mb-2" onValueChange={(itemValue) => setItem(itemValue)}>
+                              <SelectTrigger>
                                    {Object.keys(copies).map((item) => {
                                         let copy = copies[item];
                                         if (copy.id === defaultItem) {
                                              setItem(defaultItem);
-                                             return <SelectInput style={{ paddingVertical: 0, color: textColor }} value={copy.location} />;
+                                             return <SelectInput value={copy.location} />;
                                         }
                                    })}
-                                   <Icon as={ChevronDownIcon} style={{ marginRight: 12, color: textColor }} />
                               </SelectTrigger>
                               <SelectPortal useRNModal={true}>
                                    <SelectBackdrop />
-                                   <SelectContent style={{ backgroundColor: colorMode === 'light' ? theme.tokens.colors.ui.surface.light : theme.tokens.colors.ui.surface.dark, paddingBottom: Platform.OS === 'android' ? insets.bottom + 16 : 16 }}>
+                                   <SelectContent>
                                         <SelectDragIndicatorWrapper>
                                              <SelectDragIndicator />
                                         </SelectDragIndicatorWrapper>
@@ -78,9 +82,9 @@ export const SelectItemHold = (props) => {
                                              {Object.keys(copies).map((item) => {
                                                   let copy = copies[item];
                                                   if (copy.id === defaultItem) {
-                                                       return <SelectItem label={copy.location} value={copy.id} key={copy.id} style={{ backgroundColor: theme.tokens.colors.tertiary['300'] }} textStyle={{ color: theme.tokens.colors.tertiary['500-text'] }} />;
+                                                       return <SelectItem label={copy.location} value={copy.id} key={copy.id} selectedValue={defaultItem} />;
                                                   }
-                                                  return <SelectItem label={copy.location} value={copy.id} key={copy.id} textStyle={{ color: textColor }} />;
+                                                  return <SelectItem label={copy.location} value={copy.id} key={copy.id} selectedValue={defaultItem} />;
                                              })}
                                         </SelectScrollView>
                                    </SelectContent>

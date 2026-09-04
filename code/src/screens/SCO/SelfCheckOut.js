@@ -6,28 +6,32 @@ import { useUserState, useCards, useAccounts, useUpdateUserProfile } from '../..
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { getTermFromDictionary } from '../../translations/TranslationService';
 import { navigateStack } from '../../helpers/RootNavigator';
-import { Ionicons } from '@expo/vector-icons';
 import { concat, find } from '../../helpers/helpers';
+import { ThemedMaterialIcons as MaterialIcons, ThemedMaterialCommunityIcons as MaterialCommunityIcons } from '../../components/themed/ThemedMaterialIcons';
 import { loadingSpinner } from '../../components/loadingSpinner';
 import { checkoutItem, refreshProfile } from '../../util/api/user';
 import { useQueryClient } from '@tanstack/react-query';
 import { logDebugMessage, logErrorMessage, logInfoMessage } from '../../util/logging';
 import { useActiveLanguage } from '../../hooks/useLanguageData';
 import { useTheme } from '../../themes/theme';
-import { Alert, AlertText } from '@/components/ui/alert';
-import { AlertDialog, AlertDialogBackdrop, AlertDialogBody, AlertDialogContent, AlertDialogFooter, AlertDialogHeader } from '@/components/ui/alert-dialog';
+import { ThemedAlert as Alert, ThemedAlertText as AlertText } from '../../components/themed/ThemedAlert';
+import { ThemedCloseIcon as CloseIcon, ThemedFormControl as FormControl, ThemedInput as Input, ThemedInputField as InputField, ThemedFormControlLabelText as FormControlLabelText, ThemedFormControlLabel as FormControlLabel } from '../../components/themed/ThemedFormControls';
 import { Box } from '@/components/ui/box';
-import { Button, ButtonGroup, ButtonIcon, ButtonText } from '@/components/ui/button';
+import { ScreenContainer } from '@/src/components/ScreenContainer';
+import { ThemedButton as Button, ThemedButtonText as ButtonText } from '../../components/themed/ThemedButton';
+import { ThemedButtonGroup as ButtonGroup } from '@/src/components/themed/ThemedButton';
 import { Center } from '@/components/ui/center';
 import { FlatList } from '@/components/ui/flat-list';
-import { FormControl, FormControlLabel, FormControlLabelText } from '@/components/ui/form-control';
-import { Heading } from '@/components/ui/heading';
-import { CloseIcon, Icon } from '@/components/ui/icon';
+import { ThemedHeading as Heading } from '@/src/components/themed/ThemedHeading';
 import { HStack } from '@/components/ui/hstack';
-import { Input, InputField } from '@/components/ui/input';
-import { Modal, ModalBackdrop, ModalBody, ModalCloseButton, ModalContent, ModalFooter, ModalHeader } from '@/components/ui/modal';
-import { Text } from '@/components/ui/text';
+import { ThemedModal as Modal, ThemedModalBackdrop as ModalBackdrop, ThemedModalBody as ModalBody, ThemedModalCloseButton as ModalCloseButton, ThemedModalContent as ModalContent, ThemedModalFooter as ModalFooter, ThemedModalHeader as ModalHeader } from '@/src/components/themed/ThemedModal';
+import { ThemedText as Text } from '@/src/components/themed/ThemedText';
 
+/**
+ * SelfCheckOut component that manages the self-checkout process for library items. It allows users to scan or enter barcodes, checks out items, and displays the current session's checked-out items. It also handles errors and confirmation messages during the checkout process.
+ * @returns {React.JSX.Element}
+ * @constructor
+ */
 export const SelfCheckOut = () => {
      const queryClient = useQueryClient();
      const navigation = useNavigation();
@@ -42,8 +46,8 @@ export const SelfCheckOut = () => {
      const { data: cards } = useCards();
      const { data: accounts } = useAccounts();
      const { checkouts, updateCheckouts } = React.useContext(CheckoutsContext);
-     const {textColor, colorMode, theme} = useTheme();
      const availableAccounts = Object.values(accounts ?? {});
+     const { brand } = useTheme();
 
      const passedItems = route.params?.items ?? [];
      const [items, setItems] = React.useState(passedItems);
@@ -210,11 +214,11 @@ export const SelfCheckOut = () => {
      const currentCheckoutHeader = () => {
           if (items.length >= 1) {
                return (
-                    <HStack space="md" style={{ justifyContent: 'space-between', paddingBottom: 8 }}>
-                         <Text bold style={{ fontSize: 12, width: '70%', color: textColor }}>
+                    <HStack space="md" className="justify-between pb-2">
+                         <Text bold className="w-[70%]" size="xs">
                               {getTermFromDictionary(language, 'title')}
                          </Text>
-                         <Text bold style={{ fontSize: 12, width: '25%', color: textColor }}>
+                         <Text bold className="w-[25%]" size="xs">
                               {getTermFromDictionary(language, 'checkout_due')}
                          </Text>
                     </HStack>
@@ -232,16 +236,16 @@ export const SelfCheckOut = () => {
                let mustConfirm = item?.mustConfirm ?? false;
                return (
                     <>
-                         <HStack space="md" style={{ justifyContent: 'space-between' }}>
-                              <HStack space="xs" style={{ width: '70%', flexWrap: 'wrap' }}>
-                                   <Text bold style={{ fontSize: 12, color: textColor }}>
+                         <HStack space="md" className="justify-between">
+                              <HStack space="xs" className="w-[70%] flex-wrap">
+                                   <Text bold size="xs">
                                         {title}
                                    </Text>
-                                   <Text style={{ fontSize: 12, color: textColor }}>
+                                   <Text size="xs">
                                         ({barcode})
                                    </Text>
                               </HStack>
-                              <Text style={{ fontSize: 12, width: '25%', color: textColor }}>
+                              <Text className="w-[25%]" size="xs">
                                    {dueDate}
                               </Text>
                          </HStack>
@@ -255,8 +259,8 @@ export const SelfCheckOut = () => {
      const DisplayCompletionMessage = (message) => {
           if (message && !mustConfirm) {
                return (
-                    <Alert action="warning" variant="solid" style={{ width: '100%', maxWidth: '100%' }}>
-                         <AlertText bold style={{ fontSize: 12 }}>
+                    <Alert action="warning" variant="solid" className="w-full max-w-full">
+                         <AlertText action="warning" variant="solid" bold className="text-xs">
                               {message}
                          </AlertText>
                     </Alert>
@@ -266,68 +270,68 @@ export const SelfCheckOut = () => {
      }
 
      const currentCheckOutEmpty = () => {
-          return <Text style={{ color: textColor }}>{getTermFromDictionary(language, 'no_items_checked_out')}</Text>;
+          return <Text>{getTermFromDictionary(language, 'no_items_checked_out')}</Text>;
      };
 
      const currentCheckOutFooter = () => {};
 
      return (
-          <Box style={{ flex: 1, padding: 20, width: '100%' }}>
-               <Center style={{ paddingBottom: 20 }}>
+          <ScreenContainer className="py-5 w-full">
+               <Center className="pb-5">
                     {activeAccount?.displayName ? (
-                         <Text style={{ paddingBottom: 12, color: textColor }}>
+                         <Text className="pb-3">
                               {getTermFromDictionary(language, 'checking_out_as')} {activeAccount.displayName}
                          </Text>
                     ) : null}
                     {keyboardType === 0 ? (
-                         <Button onPress={() => openScanner()} style={{ backgroundColor: theme.tokens.colors.secondary['500'] }}>
-                              <Ionicons name="barcode-outline" size={18} color={theme.tokens.colors.secondary['500-text']} />
-                              <ButtonText style={{ color: theme.tokens.colors.secondary['500-text'] }}>{getTermFromDictionary(language, 'add_new_item')}</ButtonText>
+                         <Button onPress={() => openScanner()} colorScheme="secondary">
+                              <MaterialCommunityIcons name="barcode" size={18} color={brand.secondary['500-text']} />
+                              <ButtonText>{getTermFromDictionary(language, 'add_new_item')}</ButtonText>
                          </Button>
                     ) : (
                          <Center>
                               <FormControl>
                                    <Center>
                                         <FormControlLabel>
-                                            <FormControlLabelText style={{ color: textColor }}>{getTermFromDictionary(language, 'add_new_item')}</FormControlLabelText>
+                                            <FormControlLabelText>{getTermFromDictionary(language, 'add_new_item')}</FormControlLabelText>
                                         </FormControlLabel>
                                        <ButtonGroup space="md">
-                                            <Button onPress={() => openScanner()} style={{ backgroundColor: theme.tokens.colors.secondary['500'] }}>
-                                                 <Ionicons name="barcode-outline" size={18} color={theme.tokens.colors.secondary['500-text']} />
-                                                 <ButtonText style={{ color: theme.tokens.colors.secondary['500-text'] }}>{getTermFromDictionary(language, 'scan')}</ButtonText>
-                                             </Button>
-                                            <Button onPress={toggle} style={{ backgroundColor: theme.tokens.colors.secondary['500'] }}>
-                                                 <Ionicons name="keypad-outline" size={18} color={theme.tokens.colors.secondary['500-text']} />
-                                                 <ButtonText style={{ color: theme.tokens.colors.secondary['500-text'] }}>{getTermFromDictionary(language, 'type')}</ButtonText>
-                                             </Button>
+                                            <Button onPress={() => openScanner()} colorScheme="secondary">
+                                                 <MaterialCommunityIcons name="barcode" size={18} color={brand.secondary['500-text']} />
+                                                 <ButtonText>{getTermFromDictionary(language, 'scan')}</ButtonText>
+                                            </Button>
+                                            <Button onPress={toggle} colorScheme="secondary">
+                                                 <MaterialIcons name="dialpad" size={18} color={brand.secondary['500-text']} />
+                                                 <ButtonText>{getTermFromDictionary(language, 'type')}</ButtonText>
+                                            </Button>
                                         </ButtonGroup>
                                    </Center>
                               </FormControl>
-                              <Modal isOpen={showModal} onClose={toggle} size="md" avoidKeyboard useRNModal={true}>
+                              <Modal isOpen={showModal} onClose={toggle} size="md" useRNModal={true}>
                                    <ModalBackdrop />
-                                   <ModalContent style={{ maxWidth: '90%', backgroundColor: colorMode === 'light' ? theme.tokens.colors.ui.surface.light : theme.tokens.colors.ui.surface.dark }}>
+                                   <ModalContent className="max-w-[90%]">
                                         <ModalHeader>
-                                            <Heading size="md" style={{ color: textColor }}>
+                                            <Heading>
                                                   {getTermFromDictionary(language, 'add_new_item')}
                                              </Heading>
-                                            <ModalCloseButton style={{ padding: 12 }} onPress={toggle}>
-                                                 <Icon as={CloseIcon} style={{ color: textColor }} />
+                                            <ModalCloseButton onPress={toggle}>
+                                                 <CloseIcon />
                                              </ModalCloseButton>
                                         </ModalHeader>
                                         <ModalBody>
-                                            <FormControl style={{ paddingBottom: 20 }}>
-                                                 <Input style={{ borderColor: colorMode === 'light' ? theme.tokens.colors.ui.border.light : theme.tokens.colors.ui.border.dark }}>
-                                                      <InputField style={{ color: textColor }} keyboardType={keyboardType === 1 ? 'number-pad' : 'default'} variant="outline" autoCapitalize="none" placeholder={getTermFromDictionary(language, 'enter_barcode')} size="$lg" defaultValue={newBarcode} onChangeText={(text) => setNewBarcode(text)} />
+                                            <FormControl>
+                                                 <Input size="lg">
+                                                      <InputField keyboardType={keyboardType === 1 ? 'number-pad' : 'default'} variant="outline" autoCapitalize="none" placeholder={getTermFromDictionary(language, 'enter_barcode')} defaultValue={newBarcode} onChangeText={(text) => setNewBarcode(text)} />
                                                   </Input>
                                              </FormControl>
                                         </ModalBody>
                                         <ModalFooter>
                                              <ButtonGroup>
-                                                 <Button variant="outline" onPress={toggle} style={{ borderColor: theme.tokens.colors.primary['500'] }}>
-                                                      <ButtonText style={{ color: theme.tokens.colors.primary['500'] }}>{getTermFromDictionary(language, 'close_window')}</ButtonText>
+                                                 <Button colorScheme="primary" variant="outline" onPress={toggle}>
+                                                      <ButtonText>{getTermFromDictionary(language, 'close_window')}</ButtonText>
                                                   </Button>
                                                   <Button
-                                                      style={{ backgroundColor: theme.tokens.colors.primary['500'] }}
+                                                      colorScheme="primary"
                                                        onPress={() => {
                                                             navigation.replace('SelfCheckOut', {
                                                                  barcode: newBarcode,
@@ -337,7 +341,7 @@ export const SelfCheckOut = () => {
                                                                  items,
                                                             });
                                                        }}>
-                                                       <ButtonText style={{ color: theme.tokens.colors.primary['500-text'] }}>{getTermFromDictionary(language, 'add_new_item')}</ButtonText>
+                                                       <ButtonText>{getTermFromDictionary(language, 'add_new_item')}</ButtonText>
                                                   </Button>
                                              </ButtonGroup>
                                         </ModalFooter>
@@ -346,12 +350,12 @@ export const SelfCheckOut = () => {
                          </Center>
                     )}
                </Center>
-               <Heading size="md" style={{ paddingBottom: 8, color: textColor }}>
+               <Heading size="md" className="pb-2">
                     {getTermFromDictionary(language, 'checked_out_during_session')}
                </Heading>
                {isProcessingCheckout ? (
                     <Center>
-                         <Text style={{ paddingBottom: 20, color: textColor }}>
+                         <Text className="pb-5">
                               {getTermFromDictionary(language, 'processing_checkout_message')}
                          </Text>
                          {loadingSpinner()}
@@ -359,63 +363,67 @@ export const SelfCheckOut = () => {
                ) : (
                     <FlatList data={items} keyExtractor={(item, index) => index.toString()} ListEmptyComponent={currentCheckOutEmpty()} ListHeaderComponent={currentCheckoutHeader()} renderItem={({ item }) => currentCheckOutItem(item)} />
                )}
-               <Center style={{ paddingTop: 20 }}>
-                    <Button onPress={() => finishSession()} size="sm" style={{ backgroundColor: theme.tokens.colors.primary['500'] }}>
-                         <ButtonText style={{ color: theme.tokens.colors.primary['500-text'] }}>{getTermFromDictionary(language, 'button_finish')}</ButtonText>
+               <Center className="pt-5">
+                    <Button onPress={() => finishSession()} size="sm" colorScheme="primary">
+                         <ButtonText>{getTermFromDictionary(language, 'button_finish')}</ButtonText>
                     </Button>
                </Center>
                <Center>
-                    <AlertDialog leastDestructiveRef={cancelRefConfirm} isOpen={openConfirmAlert} onClose={onCloseConfirm} closeOnOverlayClick={false} useRNModal={true}>
-                         <AlertDialogBackdrop />
-                         <AlertDialogContent style={{ backgroundColor: colorMode === 'light' ? theme.tokens.colors.ui.surface.light : theme.tokens.colors.ui.surface.dark }}>
-                              <AlertDialogHeader>
-                                   <Heading style={{ color: textColor }}>{getTermFromDictionary(language, 'notice_about_item')}</Heading>
-                              </AlertDialogHeader>
-                              <AlertDialogBody>
-                                   <Text style={{ color: textColor }}>{confirmMessage}</Text>
-                              </AlertDialogBody>
-                              <AlertDialogFooter>
+                    <Modal leastDestructiveRef={cancelRefConfirm} isOpen={openConfirmAlert} onClose={onCloseConfirm} closeOnOverlayClick={false} useRNModal={true}>
+                         <ModalBackdrop />
+                         <ModalContent>
+                              <ModalHeader>
+                                   <Heading>{getTermFromDictionary(language, 'notice_about_item')}</Heading>
+                                   <ModalCloseButton onPress={onCloseConfirm}>
+                                        <CloseIcon />
+                                   </ModalCloseButton>
+                              </ModalHeader>
+                              <ModalBody>
+                                   <Text>{confirmMessage}</Text>
+                              </ModalBody>
+                              <ModalFooter>
                                    <ButtonGroup space="sm">
-                                        <Button variant="outline" style={{ borderColor: theme.tokens.colors.primary['500'] }} onPress={() => setOpenConfirmAlert(false)}>
-                                             <ButtonText style={{ color: theme.tokens.colors.primary['500'] }}>{getTermFromDictionary(language, 'button_ok')}</ButtonText>
+                                        <Button colorScheme="primary" variant="outline" onPress={() => setOpenConfirmAlert(false)}>
+                                             <ButtonText>{getTermFromDictionary(language, 'button_ok')}</ButtonText>
                                         </Button>
                                    </ButtonGroup>
-                              </AlertDialogFooter>
-                         </AlertDialogContent>
-                    </AlertDialog>
+                              </ModalFooter>
+                         </ModalContent>
+                    </Modal>
                </Center>
                <Center>
-                    <AlertDialog leastDestructiveRef={cancelRef} isOpen={isOpen} onClose={onClose} useRNModal={true}>
-                         <AlertDialogBackdrop />
-                         <AlertDialogContent style={{ backgroundColor: colorMode === 'light' ? theme.tokens.colors.ui.surface.light : theme.tokens.colors.ui.surface.dark }}>
-                              <AlertDialogHeader>
-                                   <Heading size="md" style={{ color: textColor }}>
-                                        {errorTitle}
-                                   </Heading>
-                              </AlertDialogHeader>
-                              <AlertDialogBody>
-                                   <Text style={{ color: textColor }}>{errorBody}</Text>
+                    <Modal leastDestructiveRef={cancelRef} isOpen={isOpen} onClose={onClose} useRNModal={true}>
+                         <ModalBackdrop />
+                         <ModalContent>
+                              <ModalHeader>
+                                   <Heading>{errorTitle}</Heading>
+                                   <ModalCloseButton onPress={onClose}>
+                                        <CloseIcon />
+                                   </ModalCloseButton>
+                              </ModalHeader>
+                              <ModalBody>
+                                   <Text>{errorBody}</Text>
                                    {itemNotFound && tempBarcode ? (
                                         <>
                                              <FormControl>
                                                   <FormControlLabel>
-                                                       <FormControlLabelText style={{ color: textColor }}>{getTermFromDictionary(language, 'does_barcode_match_item')}</FormControlLabelText>
+                                                       <FormControlLabelText>{getTermFromDictionary(language, 'does_barcode_match_item')}</FormControlLabelText>
                                                   </FormControlLabel>
-                                                  <Input style={{ borderColor: colorMode === 'light' ? theme.tokens.colors.ui.border.light : theme.tokens.colors.ui.border.dark }}>
-                                                       <InputField id="barcode" autoCapitalize="none" autoCorrect={false} onChangeText={(text) => setTempBarcode(text)} defaultValue={tempBarcode} style={{ color: textColor }} />
+                                                  <Input>
+                                                       <InputField id="barcode" autoCapitalize="none" autoCorrect={false} onChangeText={(text) => setTempBarcode(text)} defaultValue={tempBarcode} />
                                                   </Input>
                                              </FormControl>
                                         </>
                                    ) : null}
-                              </AlertDialogBody>
-                              <AlertDialogFooter>
+                              </ModalBody>
+                              <ModalFooter>
                                    <ButtonGroup space="sm">
-                                        <Button variant="outline" style={{ borderColor: theme.tokens.colors.primary['500'] }} onPress={() => setIsOpen(false)}>
-                                             <ButtonText style={{ color: theme.tokens.colors.primary['500'] }}>{getTermFromDictionary(language, 'button_ok')}</ButtonText>
+                                        <Button colorScheme="primary" variant="outline" onPress={() => setIsOpen(false)}>
+                                             <ButtonText>{getTermFromDictionary(language, 'button_ok')}</ButtonText>
                                         </Button>
                                         {itemNotFound && tempBarcode ? (
                                              <Button
-                                                  style={{ backgroundColor: theme.tokens.colors.primary['500'] }}
+                                                  colorScheme="primary"
                                                   onPress={() => {
                                                        navigation.replace('SelfCheckOut', {
                                                             barcode: tempBarcode,
@@ -425,40 +433,40 @@ export const SelfCheckOut = () => {
                                                             items,
                                                        });
                                                   }}>
-                                                  <ButtonText style={{ color: theme.tokens.colors.primary['500-text'] }}>{getTermFromDictionary(language, 'try_again')}</ButtonText>
+                                                  <ButtonText>{getTermFromDictionary(language, 'try_again')}</ButtonText>
                                              </Button>
                                         ) : null}
                                    </ButtonGroup>
-                              </AlertDialogFooter>
-                         </AlertDialogContent>
-                    </AlertDialog>
+                              </ModalFooter>
+                         </ModalContent>
+                    </Modal>
                </Center>
                <Center>
-                    <AlertDialog leastDestructiveRef={cancelRef} isOpen={showFinishModal} onClose={() => startNewSession()} size="lg" useRNModal={true}>
-                         <AlertDialogBackdrop />
-                         <AlertDialogContent style={{ backgroundColor: colorMode === 'light' ? theme.tokens.colors.ui.surface.light : theme.tokens.colors.ui.surface.dark }}>
-                              <AlertDialogHeader>
-                                   <Heading style={{ color: textColor }}>{getTermFromDictionary(language, 'finish_checkout_session')}</Heading>
-                                   <Button variant="link" onPress={() => setShowFinishModal(false)} style={{ position: 'absolute', right: 12, top: 4, backgroundColor: 'transparent' }}>
-                                        <Icon as={CloseIcon} style={{ color: textColor }} />
-                                   </Button>
-                              </AlertDialogHeader>
-                              <AlertDialogBody>
-                                   <Text style={{ color: textColor }}>{getTermFromDictionary(language, 'finish_checkout_session_body')}</Text>
-                              </AlertDialogBody>
-                              <AlertDialogFooter>
-                                   <HStack style={{ width: '100%', justifyContent: 'center' }}>
-                                        <Button size="sm" onPress={() => startNewSession()} style={{ backgroundColor: theme.tokens.colors.primary['500'], marginRight: 20 }}>
-                                             <ButtonText style={{ color: theme.tokens.colors.primary['500-text'] }}>{getTermFromDictionary(language, 'start_new_session')}</ButtonText>
+                    <Modal leastDestructiveRef={cancelRef} isOpen={showFinishModal} onClose={() => startNewSession()} size="lg" useRNModal={true}>
+                         <ModalBackdrop />
+                         <ModalContent>
+                              <ModalHeader>
+                                   <Heading>{getTermFromDictionary(language, 'finish_checkout_session')}</Heading>
+                                   <ModalCloseButton onPress={() => setShowFinishModal(false)}>
+                                        <CloseIcon />
+                                   </ModalCloseButton>
+                              </ModalHeader>
+                              <ModalBody>
+                                   <Text>{getTermFromDictionary(language, 'finish_checkout_session_body')}</Text>
+                              </ModalBody>
+                              <ModalFooter>
+                                   <ButtonGroup space="sm" size="sm">
+                                        <Button onPress={() => startNewSession()} colorScheme="primary">
+                                             <ButtonText>{getTermFromDictionary(language, 'start_new_session')}</ButtonText>
                                         </Button>
-                                        <Button size="sm" style={{ backgroundColor: theme.tokens.colors.primary['500'] }} onPress={() => goToCheckouts()}>
-                                             <ButtonText style={{ color: theme.tokens.colors.primary['500-text'] }}>{getTermFromDictionary(language, 'view_checkouts')}</ButtonText>
+                                        <Button colorScheme="primary" onPress={() => goToCheckouts()}>
+                                             <ButtonText>{getTermFromDictionary(language, 'view_checkouts')}</ButtonText>
                                         </Button>
-                                   </HStack>
-                              </AlertDialogFooter>
-                         </AlertDialogContent>
-                    </AlertDialog>
+                                   </ButtonGroup>
+                              </ModalFooter>
+                         </ModalContent>
+                    </Modal>
                </Center>
-          </Box>
+          </ScreenContainer>
      );
 };

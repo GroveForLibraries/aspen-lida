@@ -1,51 +1,56 @@
 import React from 'react';
 import { AuthContext } from '../../context/AuthContext';
-
 import { useCatalogStatus } from '../../hooks/useLibrarySystemData';
 import { getTermFromDictionary } from '../../translations/TranslationService';
 import { logInfoMessage } from '../../util/logging';
 import { useActiveLanguage } from '../../hooks/useLanguageData';
-import { useTheme } from '../../themes/theme';
-import { AlertDialog, AlertDialogBackdrop, AlertDialogBody, AlertDialogContent, AlertDialogFooter, AlertDialogHeader } from '@/components/ui/alert-dialog';
-import { Button, ButtonGroup, ButtonText } from '@/components/ui/button';
+import { ThemedButton as Button, ThemedButtonText as ButtonText } from '../../components/themed/ThemedButton';
+import { ThemedButtonGroup as ButtonGroup } from '@/src/components/themed/ThemedButton';
 import { Center } from '@/components/ui/center';
-import { Heading } from '@/components/ui/heading';
-import { Text } from '@/components/ui/text';
+import { ThemedHeading as Heading } from '@/src/components/themed/ThemedHeading';
+import { ThemedText as Text } from '@/src/components/themed/ThemedText';
+import { ThemedModal as Modal, ThemedModalBackdrop as ModalBackdrop, ThemedModalBody as ModalBody, ThemedModalCloseButton as ModalCloseButton, ThemedModalContent as ModalContent, ThemedModalFooter as ModalFooter, ThemedModalHeader as ModalHeader } from '@/src/components/themed/ThemedModal';
+import { ThemedCloseIcon as CloseIcon } from '@/src/components/themed/ThemedFormControls';
 
+/**
+ * CatalogOffline component that displays an alert dialog when the catalog is offline, allowing the user to sign out.
+ * @returns {React.JSX.Element|null}
+ * @constructor
+ */
 export const CatalogOffline = () => {
       const language = useActiveLanguage();
      const { status: catalogStatus, message: catalogStatusMessage } = useCatalogStatus();
      const { signOut } = React.useContext(AuthContext);
-     const { theme, textColor, colorMode } = useTheme();
-     const surfaceBg = colorMode === 'light' ? theme.tokens.colors.ui.surface.light : theme.tokens.colors.ui.surface.dark;
      const [isOpen, setIsOpen] = React.useState(true);
      const onClose = () => setIsOpen(false);
      const cancelRef = React.useRef(null);
 
      logInfoMessage('CatalogOffline: ' + catalogStatus);
 
-     if (catalogStatus > 0 && theme !== undefined) {
+     if (catalogStatus > 0) {
           return (
                <Center>
-                    <AlertDialog leastDestructiveRef={cancelRef} isOpen={isOpen} onClose={onClose}>
-                         <AlertDialogBackdrop />
-
-                         <AlertDialogContent style={{ backgroundColor: surfaceBg }}>
-                              <AlertDialogHeader>
-                                  <Heading style={{ color: textColor }}>{getTermFromDictionary(language, 'catalog_offline')}</Heading>
-                              </AlertDialogHeader>
-                              <AlertDialogBody>
-                                  <Text style={{ color: textColor }}>{catalogStatusMessage ? catalogStatusMessage : getTermFromDictionary(language, 'catalog_offline_message')}</Text>
-                              </AlertDialogBody>
-                              <AlertDialogFooter>
+                    <Modal leastDestructiveRef={cancelRef} isOpen={isOpen} onClose={onClose}>
+                         <ModalBackdrop />
+                         <ModalContent>
+                              <ModalHeader>
+                                  <Heading>{getTermFromDictionary(language, 'catalog_offline')}</Heading>
+                                  <ModalCloseButton onPress={onClose}>
+                                       <CloseIcon />
+                                  </ModalCloseButton>
+                              </ModalHeader>
+                              <ModalBody>
+                                  <Text>{catalogStatusMessage ? catalogStatusMessage : getTermFromDictionary(language, 'catalog_offline_message')}</Text>
+                              </ModalBody>
+                              <ModalFooter>
                                    <ButtonGroup space="md">
-                                       <Button onPress={signOut} style={{ backgroundColor: theme.tokens.colors.primary['500'] }} ref={cancelRef}>
-                                            <ButtonText style={{ color: theme.tokens.colors.primary['500-text'] }}>{getTermFromDictionary(language, 'button_ok')}</ButtonText>
+                                       <Button onPress={signOut} colorScheme="primary" ref={cancelRef}>
+                                            <ButtonText>{getTermFromDictionary(language, 'button_ok')}</ButtonText>
                                         </Button>
                                    </ButtonGroup>
-                              </AlertDialogFooter>
-                         </AlertDialogContent>
-                    </AlertDialog>
+                              </ModalFooter>
+                         </ModalContent>
+                    </Modal>
                </Center>
           );
      }
@@ -53,25 +58,27 @@ export const CatalogOffline = () => {
      if (catalogStatus > 0) {
           return (
                <Center>
-                    <AlertDialog leastDestructiveRef={cancelRef} isOpen={isOpen} onClose={onClose}>
-                         <AlertDialogBackdrop />
-
-                         <AlertDialogContent>
-                              <AlertDialogHeader>
+                    <Modal leastDestructiveRef={cancelRef} isOpen={isOpen} onClose={onClose}>
+                         <ModalBackdrop />
+                         <ModalContent>
+                              <ModalHeader>
                                    <Heading>{getTermFromDictionary(language, 'catalog_offline')}</Heading>
-                              </AlertDialogHeader>
-                              <AlertDialogBody>
+                                   <ModalCloseButton onPress={onClose}>
+                                        <CloseIcon />
+                                   </ModalCloseButton>
+                              </ModalHeader>
+                              <ModalBody>
                                    <Text>{catalogStatusMessage ? catalogStatusMessage : getTermFromDictionary(language, 'catalog_offline_message')}</Text>
-                              </AlertDialogBody>
-                              <AlertDialogFooter>
+                              </ModalBody>
+                              <ModalFooter>
                                    <ButtonGroup space="md">
                                         <Button onPress={signOut} ref={cancelRef}>
                                              <ButtonText>{getTermFromDictionary(language, 'button_ok')}</ButtonText>
                                         </Button>
                                    </ButtonGroup>
-                              </AlertDialogFooter>
-                         </AlertDialogContent>
-                    </AlertDialog>
+                              </ModalFooter>
+                         </ModalContent>
+                    </Modal>
                </Center>
           );
      }
