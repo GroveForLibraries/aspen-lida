@@ -540,7 +540,7 @@ const AddToCalendar = ({ start, end, location, event }) => {
                               <ButtonGroup space="sm" size="md">
                                    <Button colorScheme="primary"
                                         variant="outline"
-                                       
+
                                         onPress={() => {
                                              resetCalendarModal();
                                         }}>
