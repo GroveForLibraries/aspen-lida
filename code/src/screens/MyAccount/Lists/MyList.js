@@ -309,7 +309,7 @@ export const MyList = ({ route }) => {
                               <Text
                                    bold
                                    size="sm"
-                                  
+
                                    >
                                    {item.title}
                               </Text>
