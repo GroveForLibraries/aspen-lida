@@ -140,7 +140,7 @@ export const SelectPickupLocation = (props) => {
                                    >
                                    <Button colorScheme="primary"
                                         variant="outline"
-                                       
+
                                         onPress={() => {
                                              setShowModal(false);
                                         }}>

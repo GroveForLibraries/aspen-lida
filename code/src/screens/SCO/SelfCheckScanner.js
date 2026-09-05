@@ -33,7 +33,7 @@ export default function SelfCheckScanner() {
      }
 
      let activeAccount = useRoute().params?.activeAccount ?? false;
-     
+
      React.useEffect(() => {
           if (!permission || permission.status === 'undetermined') {
                requestPermission();
