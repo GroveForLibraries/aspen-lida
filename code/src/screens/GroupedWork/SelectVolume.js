@@ -1,4 +1,3 @@
-import { FormControl, FormControlLabel, FormControlLabelText, Select, SelectTrigger, SelectInput, SelectPortal, SelectBackdrop, SelectContent, SelectDragIndicatorWrapper, SelectDragIndicator, SelectItem, Radio, RadioGroup, RadioIndicator, RadioIcon, RadioLabel, CircleIcon, Icon, ChevronDownIcon } from '@gluestack-ui/themed';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLibrary } from '../../hooks/useLibrarySystemData';
@@ -6,9 +5,19 @@ import { getVolumes } from '../../util/api/item';
 import { loadingSpinner } from '../../components/loadingSpinner';
 import { loadError } from '../../components/loadError';
 import { getTermFromDictionary } from '../../translations/TranslationService';
+import { ThemedFormControl as FormControl, ThemedFormControlLabelText as FormControlLabelText, ThemedFormControlLabel as FormControlLabel } from '../../components/themed/ThemedFormControls';
+import { ThemedMaterialIcons as MaterialIcons } from '../../components/themed/ThemedMaterialIcons';
+import { ThemedRadio as Radio, ThemedRadioGroup as RadioGroup, ThemedRadioIcon as RadioIcon, ThemedRadioIndicator as RadioIndicator, ThemedRadioLabel as RadioLabel } from '../../components/themed/ThemedRadio';
+import { ThemedSelect as Select, ThemedSelectBackdrop as SelectBackdrop, ThemedSelectContent as SelectContent, ThemedSelectDragIndicator as SelectDragIndicator, ThemedSelectDragIndicatorWrapper as SelectDragIndicatorWrapper, ThemedSelectInput as SelectInput, ThemedSelectItem as SelectItem, ThemedSelectPortal as SelectPortal, ThemedSelectTrigger as SelectTrigger } from '../../components/themed/ThemedSelect';
 
+/**
+ * SelectVolume component that allows users to select a volume for a specific item. It fetches available volumes from the API and provides options for selecting either the first available item or a specific volume.
+ * @param props
+ * @returns {React.JSX.Element}
+ * @constructor
+ */
 export const SelectVolume = (props) => {
-     const { language, id, holdType, setHoldType, volume, setVolume, shouldLoad, promptForHoldType } = props;
+     const { language, id, holdType, setHoldType, volume, setVolume, shouldLoad, promptForHoldType, neutrals, textColor } = props;
      const library = useLibrary();
 
      const { status, data, error, isFetching } = useQuery({
@@ -17,7 +26,7 @@ export const SelectVolume = (props) => {
           enabled: !!shouldLoad,
      });
      const volumeOptions = Object.values(data ?? {});
-
+     const borderColor = neutrals.border;
      return (
           <>
                {status === 'loading' || isFetching ? (
@@ -27,21 +36,21 @@ export const SelectVolume = (props) => {
                ) : (
                     <>
                          {promptForHoldType ? (
-                              <FormControl mb="$4">
+                              <FormControl className="mb-4">
                                    <RadioGroup
                                         value={holdType}
                                         onChange={(nextValue) => {
                                              setHoldType(nextValue);
                                         }}>
-                                        <Radio value="item" size="sm" mb="$2">
-                                             <RadioIndicator mr="$2">
-                                                  <RadioIcon as={CircleIcon} />
+                                        <Radio value="item" className="mb-2">
+                                             <RadioIndicator className="mr-2" style={{ borderColor }}>
+                                                  <RadioIcon as={MaterialIcons} name="circle" style={{ color: textColor }} />
                                              </RadioIndicator>
                                              <RadioLabel>{getTermFromDictionary(language, 'first_available')}</RadioLabel>
                                         </Radio>
-                                        <Radio value="volume" size="sm">
-                                             <RadioIndicator mr="$2">
-                                                  <RadioIcon as={CircleIcon} />
+                                        <Radio value="volume" className="mb-2">
+                                             <RadioIndicator className="mr-2" style={{ borderColor }}>
+                                                  <RadioIcon as={MaterialIcons} name="circle" style={{ color: textColor }} />
                                              </RadioIndicator>
                                              <RadioLabel>{getTermFromDictionary(language, 'specific_volume')}</RadioLabel>
                                         </Radio>
@@ -53,12 +62,9 @@ export const SelectVolume = (props) => {
                                    <FormControlLabel>
                                         <FormControlLabelText>{getTermFromDictionary(language, 'select_volume')}</FormControlLabelText>
                                    </FormControlLabel>
-                                   <Select
-                                        selectedValue={volume}
-                                        onValueChange={(itemValue) => setVolume(itemValue)}>
-                                        <SelectTrigger variant="outline" size="md">
-                                             <SelectInput py={0} placeholder={getTermFromDictionary(language, 'select_volume')} />
-                                             <Icon as={ChevronDownIcon} mr="$3" />
+                                   <Select selectedValue={volume} onValueChange={(itemValue) => setVolume(itemValue)}>
+                                        <SelectTrigger>
+                                             <SelectInput placeholder={getTermFromDictionary(language, 'select_volume')} />
                                         </SelectTrigger>
                                         <SelectPortal>
                                              <SelectBackdrop />
@@ -66,7 +72,7 @@ export const SelectVolume = (props) => {
                                                   <SelectDragIndicatorWrapper>
                                                        <SelectDragIndicator />
                                                   </SelectDragIndicatorWrapper>
-                                                   {volumeOptions.map((item, index) => {
+                                                  {volumeOptions.map((item, index) => {
                                                        return <SelectItem label={item.label} value={item.volumeId} key={index} />;
                                                   })}
                                              </SelectContent>

@@ -1,9 +1,13 @@
-import React from 'react';
-import { Toast, ToastTitle, ToastDescription, VStack } from '@gluestack-ui/themed';
+import { VStack } from '@/components/ui/vstack';
 import { logDebugMessage } from '../../util/logging.js';
+import { ThemedToast as Toast, ThemedToastTitle as ToastTitle, ThemedToastDescription as ToastDescription } from '../themed/ThemedToast';
 
 let globalToastInstance = null;
 
+/**
+ * Registers a global toast instance for displaying toast notifications.
+ * @param toast
+ */
 export function registerGlobalToast(toast) {
      globalToastInstance = toast;
 }
@@ -14,8 +18,8 @@ function buildToastRenderer(prefix, actionType, title, description) {
           return (
                <Toast nativeID={uniqueToastId} action={actionType} variant="accent" zIndex={9999} elevation={9999}>
                     <VStack space="xs">
-                         <ToastTitle>{title}</ToastTitle>
-                         {description && <ToastDescription>{description}</ToastDescription>}
+                         <ToastTitle action={actionType}>{title}</ToastTitle>
+                         {description && <ToastDescription action={actionType}>{description}</ToastDescription>}
                     </VStack>
                </Toast>
           );
@@ -42,6 +46,7 @@ function showToast({
      const showConfig = {
           id: toastId,
           placement: 'bottom',
+          containerStyle: { marginBottom: 32 },
           duration,
           render,
      };
@@ -51,7 +56,12 @@ function showToast({
      logDebugMessage(`${level} show returned id: ${shownId}`);
 }
 
-// Use for short, non-blocking feedback (quick confirmations or transient errors).
+/**
+ * Pops a toast notification with the specified title, description, and status.
+ * @param title
+ * @param description
+ * @param status
+ */
 export function popToast(title, description, status) {
      logDebugMessage('Popping a toast');
      showToast({
@@ -64,7 +74,12 @@ export function popToast(title, description, status) {
      });
 }
 
-// Use for higher-priority feedback that should remain visible longer.
+/**
+ * Pops an alert toast notification with the specified title, description, and status.
+ * @param title
+ * @param description
+ * @param status
+ */
 export function popAlert(title, description, status) {
      logDebugMessage('Popping an alert');
      showToast({
@@ -76,4 +91,3 @@ export function popAlert(title, description, status) {
           duration: 5000,
      });
 }
-
